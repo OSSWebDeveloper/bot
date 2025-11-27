@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #e5e5e5;
+        }
+
+        .container {
+            max-width: 1240px;
+            height: 100vh;
+            margin: 0 auto;
+            background-color: white;
+            border: 1px solid black;
+        }
+
+        h1 {
+            text-align: center;
+            padding: 20px;
+            font-family: sans-serif;
+            font-size: 3rem;
+        }
+
+        .box-container {
+            display: flex;
+            margin: 0 auto;
+            width: 75%;
+            justify-content: space-between;
+            align-items: center;
+            height: 40vh;
+            border: 1px solid black;
+            margin-top: 100px;
+        }
+
+        .box {
+            width: 40%;
+            height: 100%;
+            border: 1px solid black;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+
+            cursor: pointer;
+        }
+
+        a {
+            color: black;
+            text-decoration: none;
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>Admin sahifasi</h1>
+        <div class="box-container">
+            <a class="box"><i class="fa-solid fa-circle-plus green"
+                    style="color: green; font-size: 100px; margin-bottom: 30px;"></i> <br>
+                <h2 style="font-size: 40px;">Yangi test qo'shish</h2>
+            </a>
+            
+            <a href="{% url 'test_db' %}" class="box"><i class="fa-solid fa-window-restore"
+                    style="color: black; font-size: 100px; margin-bottom: 30px;"></i> <br>
+                <h2 style="font-size: 40px;">Mavjud testlar</h2>
+            </a>
+            
+        </div>
+    </div>
+</body>
+
+</html> 

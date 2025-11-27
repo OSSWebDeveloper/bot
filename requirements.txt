@@ -1,0 +1,28 @@
+Django==5.2.8
+Pillow==12.0.0
+python-telegram-bot==22.5
+requests==2.31.0
+
+# 17.11.2025 1:30
+# teacher/test_db.html ga kellim. testlar soni chiqishi kk
+# teacher/views.py ga kellim. test_db view ochish kk
+
+# 18.11.2025 01.20 
+# test resultgacha kellim.
+# teacher db ni qilish kerak
+
+# 20.11.2025 2:07
+# test_add.html da faqat radio lik qilish kk textlarni olib tashlab
+# test_add.html da javob kamaytiradigan ishlamayabdi
+# soat 05:56 dan keyin osamandar200@gmail.com da chat gpt yozib beradi.
+# Algerbradan progressiyani qilishing kerak. Hamma progressiyalarni
+
+# 21.11.2025 
+# test_add.html da checkbox larni yashirish kk
+# test_add.html da label ga bosganda checkbox ni ishlashi kk
+# test_db.html da test nomi ustiga bosganda testni tahrirlashga otishi kk
+# resutni pdf qilish kk
+
+
+# 25.11.2025
+# set_session_from_bot view larini ochish kk

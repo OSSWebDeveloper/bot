@@ -1,0 +1,418 @@
+{% comment %} teacher/test_db.html - Dark Mode {% endcomment %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Testlar bazasi</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body { 
+            background-color: #0d0f18; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            padding: 20px;
+            color: #e0e0e0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            margin-bottom: 30px;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a1d2e 0%, #15172b 100%);
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 32px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1::before {
+            content: "📚";
+            font-size: 36px;
+        }
+
+        .add-btn {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 12px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .add-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+        }
+
+        .table-container {
+            background: #15172b;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        table { 
+            width: 100%; 
+            border-collapse: collapse;
+        }
+
+        th, td { 
+            padding: 16px 20px; 
+            text-align: left;
+            border-bottom: 1px solid #1f2237;
+        }
+
+        th { 
+            background: #1a1d2e;
+            color: #a0a0b0;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1a1d2e;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        td {
+            color: #e0e0e0;
+            font-size: 14px;
+        }
+
+        a {
+            color: #60a5fa;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+
+        a:hover {
+            color: #93c5fd;
+        }
+
+        .toggle { 
+            position: relative; 
+            display: inline-block; 
+            width: 52px; 
+            height: 28px; 
+        }
+
+        .toggle input { 
+            opacity: 0; 
+            width: 0; 
+            height: 0; 
+        }
+
+        .slider { 
+            position: absolute; 
+            cursor: pointer; 
+            top: 0; 
+            left: 0; 
+            right: 0; 
+            bottom: 0; 
+            background-color: #303245; 
+            transition: .4s; 
+            border-radius: 28px;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .slider:before { 
+            position: absolute; 
+            content: ""; 
+            height: 20px; 
+            width: 20px; 
+            left: 4px; 
+            bottom: 4px; 
+            background-color: #65657b; 
+            transition: .4s; 
+            border-radius: 50%;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input:checked + .slider { 
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+        }
+
+        input:checked + .slider:before { 
+            transform: translateX(24px);
+            background-color: white;
+        }
+
+        input:disabled + .slider { 
+            opacity: 0.5; 
+            cursor: not-allowed; 
+        }
+
+        .btn { 
+            padding: 8px 16px; 
+            border: none; 
+            border-radius: 8px; 
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .btn-start { 
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-start:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        .muted { 
+            color: #65657b;
+            font-style: italic;
+        }
+
+        .ended { 
+            color: #f87171;
+            font-weight: 600;
+        }
+
+        .active { 
+            color: #34d399;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-active {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.2) 0%, rgba(5, 150, 105, 0.2) 100%);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .status-ended {
+            background: linear-gradient(135deg, rgba(248, 113, 113, 0.2) 0%, rgba(239, 68, 68, 0.2) 100%);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .status-inactive {
+            background: linear-gradient(135deg, rgba(101, 101, 123, 0.2) 0%, rgba(48, 50, 69, 0.2) 100%);
+            color: #9ca3af;
+            border: 1px solid rgba(101, 101, 123, 0.3);
+        }
+
+        .pdf-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 8px;
+            color: #fca5a5;
+            font-size: 13px;
+            transition: all 0.2s;
+        }
+
+        .pdf-link:hover {
+            background: rgba(239, 68, 68, 0.2);
+            color: #fecaca;
+        }
+
+        .pdf-link::before {
+            content: "📄";
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d0f18;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #303245;
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404258;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #65657b;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Mavjud testlar</h1>
+            <a class="add-btn" href="{% url 'add_test_group' %}">
+                <i class="fa-solid fa-circle-plus"></i>
+                <span>Yangi test</span>
+            </a>
+        </div>
+
+        <div class="table-container">
+            {% if test_groups %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Test Nomi</th>
+                        <th>Savollar</th>
+                        <th>PDF</th>
+                        <th>Test ID</th>
+                        <th>Vaqt</th>
+                        <th>Status</th>
+                        <th>Boshqaruv</th>
+                        <th>Tugash vaqti</th>
+                        <th>Rasch moduli asosida ko'rish</th>
+                        <th>Umumiy natijalarni ko'rish</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% load tz %}
+                    {% now "U" as current_timestamp %}
+                    
+                    {% for test_group in test_groups %}
+                    <tr>
+                        <td><strong>#{{ test_group.id }}</strong></td>
+                        <td><a href="{% url "test_change" test_group.id %}">{{ test_group.name }}</a></td>
+                        <td>{{ test_group.max_questions }} ta</td>
+                        <td>
+                            {% if test_group.pdf %}
+                                <a class="pdf-link" href="{{ test_group.pdf.url }}">PDF</a>
+                            {% else %}
+                                <span class="muted">Yo'q</span>
+                            {% endif %}
+                        </td>
+                        <td><code style="background: #1a1d2e; padding: 4px 8px; border-radius: 6px; color: #60a5fa;">{{ test_group.test_id }}</code></td>
+                        <td>{{ test_group.time }} min</td>
+
+                        <!-- Status Badge -->
+                        <td>
+                            {% if test_group.time_toogle %}
+                                {% if test_group.test_end_time %}
+                                    {% with test_group.test_end_time|date:"U" as end_timestamp %}
+                                        {% if end_timestamp < current_timestamp %}
+                                            <span class="status-badge status-ended">Tugagan</span>
+                                        {% else %}
+                                            <span class="status-badge status-active">Faol</span>
+                                        {% endif %}
+                                    {% endwith %}
+                                {% else %}
+                                    <span class="status-badge status-active">Faol</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="status-badge status-inactive">O'chirilgan</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Toggle -->
+                        <td>
+                            <form action="{% url 'toggle_time' test_group.id %}" method="post" style="display:inline;">
+                                {% csrf_token %}
+                                <label class="toggle" title="Vaqtni yoqish/o'chirish">
+                                    <input type="checkbox" 
+                                           onchange="this.form.submit()" 
+                                           {% if test_group.time_toogle %}checked{% endif %}>
+                                    <span class="slider"></span>
+                                </label>
+                            </form>
+                        </td>
+
+                        <!-- End time -->
+                        <td>
+                            {% if test_group.test_end_time %}
+                                {% with test_group.test_end_time|date:"U" as end_timestamp %}
+                                    <span {% if end_timestamp < current_timestamp %}class="ended"{% else %}class="active"{% endif %}>
+                                        {{ test_group.test_end_time|date:"H:i d-m-Y" }}
+                                    </span>
+                                {% endwith %}
+                            {% else %}
+                                <span class="muted">——</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="#" style="color: #818cf8;">
+                                <i class="fa-solid fa-chart-line"></i>Ko'rish
+                            </a>
+                        </td>
+                        <td>
+                            <a href="#" style="color: #818cf8;">
+                                <i class="fa-solid fa-chart-line"></i>Ko'rish
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">📝</div>
+                <h3 style="color: #e0e0e0; margin-bottom: 8px;">Hali testlar yo'q</h3>
+                <p>Yangi test qo'shish uchun yuqoridagi tugmani bosing</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+
+</html>

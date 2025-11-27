@@ -1,0 +1,217 @@
+{% comment %} student/test.html {% endcomment %}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ group.name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0d0f18;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1d2e 0%, #15172b 100%);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timer {
+            background: #ef4444;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .question-card {
+            background: #15172b;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .question-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: row;
+            gap: 10px;
+        }
+
+        .option-btn {
+            padding: 15px 20px;
+            background: #303245;
+            border: 2px solid #404258;
+            border-radius: 12px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+
+        .option-btn:hover {
+            background: #404258;
+            border-color: #60a5fa;
+        }
+
+        .option-btn.selected {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            color: white;
+        }
+
+        .open-input {
+            width: 100%;
+            padding: 15px;
+            background: #303245;
+            border: 2px solid #404258;
+            border-radius: 12px;
+            color: #e0e0e0;
+            font-size: 16px;
+        }
+
+        .open-input:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        input[type="radio"] {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>{{ group.name }}</h1>
+                <p>Talaba: {{ attempt.student_name }}</p>
+            </div>
+            {% if remaining_minutes %}
+            <div class="timer" id="timer">
+                ⏱️ <span id="time-display">{{ remaining_minutes|floatformat:0 }}:00</span>
+            </div>
+            {% endif %}
+        </div>
+
+        <form method="POST" action="{% url 'submit_test' attempt.id %}" id="testForm">
+            {% csrf_token %}
+            
+            {% for test in tests %}
+            <div class="question-card">
+                <div class="question-header">
+                    {{ test.number_of_test }}. Savol
+                </div>
+
+                {% if test.open_option %}
+                    <!-- Open question -->
+                    <input 
+                        type="text" 
+                        name="test_{{ test.id }}" 
+                        class="open-input"
+                        placeholder="Javobingizni kiriting..."
+                        required
+                    >
+                {% else %}
+                    <!-- Multiple choice -->
+                    <div class="options">
+                        {% for letter in "ABCDE"|slice:":"|slice:test.number_of_options %}
+                        <label class="option-btn" onclick="selectOption(this, {{ test.id }}, '{{ letter }}')">
+                            <input type="radio" name="test_{{ test.id }}" value="{{ letter }}" required>
+                            <span>{{ letter }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn" onclick="return confirm('Testni yakunlashga ishonchingiz komilmi?')">
+                ✅ Testni topshirish
+            </button>
+        </form>
+    </div>
+
+    <script>
+        function selectOption(label, testId, letter) {
+            // Remove selected class from all options for this question
+            const container = label.parentElement;
+            container.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('selected');
+            });
+            
+            // Add selected class to clicked option
+            label.classList.add('selected');
+            
+            // Check the radio button
+            label.querySelector('input[type="radio"]').checked = true;
+        }
+
+        {% if remaining_minutes %}
+        // Timer countdown
+        let timeLeft = {{ remaining_minutes|floatformat:0 }} * 60; // in seconds
+        
+        const timerInterval = setInterval(() => {
+            timeLeft--;
+            
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            
+            document.getElementById('time-display').textContent = 
+                `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Auto-submit when time runs out
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                alert('Vaqt tugadi! Test avtomatik topshiriladi.');
+                document.getElementById('testForm').submit();
+            }
+        }, 1000);
+        {% endif %}
+    </script>
+</body>
+</html>

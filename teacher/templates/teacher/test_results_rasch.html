@@ -1,0 +1,479 @@
+{% comment %} teacher/test_results_rasch.html - Enhanced with Charts {% endcomment %}
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ group.name }} - Rasch modeli</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #0d0f18;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #e0e0e0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1a1d2e 0%, #15172b 100%);
+            padding: 30px;
+            border-radius: 16px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .header h1 {
+            color: #fff;
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #9ca3af;
+            font-size: 16px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #303245;
+            color: #e0e0e0;
+            border-radius: 10px;
+            text-decoration: none;
+            margin-bottom: 20px;
+            transition: all 0.2s;
+        }
+
+        .back-btn:hover {
+            background: #404258;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #fff;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .chart-container {
+            background: #15172b;
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .table-container {
+            background: #15172b;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid #1f2237;
+        }
+
+        th {
+            background: #1a1d2e;
+            color: #a0a0b0;
+            font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            transition: background-color 0.2s;
+        }
+
+        tbody tr:hover {
+            background: #1a1d2e;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .difficulty-badge, .ability-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            text-transform: uppercase;
+        }
+
+        .diff-very-easy {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .diff-easy {
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .diff-medium {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .diff-hard {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        .diff-very-hard {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .ability-excellent {
+            background: rgba(16, 185, 129, 0.2);
+            color: #34d399;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .ability-good {
+            background: rgba(96, 165, 250, 0.2);
+            color: #60a5fa;
+            border: 1px solid rgba(96, 165, 250, 0.3);
+        }
+
+        .ability-average {
+            background: rgba(251, 191, 36, 0.2);
+            color: #fbbf24;
+            border: 1px solid rgba(251, 191, 36, 0.3);
+        }
+
+        .ability-poor {
+            background: rgba(251, 146, 60, 0.2);
+            color: #fb923c;
+            border: 1px solid rgba(251, 146, 60, 0.3);
+        }
+
+        .ability-weak {
+            background: rgba(248, 113, 113, 0.2);
+            color: #f87171;
+            border: 1px solid rgba(248, 113, 113, 0.3);
+        }
+
+        .info-box {
+            background: #1a1d2e;
+            border-left: 4px solid #60a5fa;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            color: #9ca3af;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: #1a1d2e;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #9ca3af;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            color: #60a5fa;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #65657b;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <a href="{% url 'test_db' %}" class="back-btn">
+            <i class="fa-solid fa-arrow-left"></i>
+            Orqaga
+        </a>
+
+        <div class="header">
+            <h1>📈 {{ group.name }}</h1>
+            <p>Rasch modeli tahlili - Test ID: {{ group.test_id }}</p>
+        </div>
+
+        {% if error %}
+        <div class="empty-state">
+            <div class="empty-state-icon">📊</div>
+            <h3 style="color: #e0e0e0; margin-bottom: 8px;">{{ error }}</h3>
+        </div>
+        {% else %}
+
+        <div class="info-box">
+            <strong>ℹ️ Rasch modeli haqida:</strong><br>
+            Rasch modeli - test savollarining qiyinlik darajasi va talabalarning bilim darajasini bir o'lchovda baholash usuli. 
+            Manfiy qiymatlar osonlikni (item) yoki pastroq qobiliyatni (person), musbat qiymatlar qiyinlikni yoki yuqori qobiliyatni anglatadi.
+        </div>
+
+        <!-- Statistics Summary -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-label">Jami talabalar</div>
+                <div class="stat-value">{{ total_students }}</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Jami savollar</div>
+                <div class="stat-value">{{ total_questions }}</div>
+            </div>
+            {% for level, count in grade_distribution.items %}
+            <div class="stat-box">
+                <div class="stat-label">{{ level }} darajasi</div>
+                <div class="stat-value">{{ count }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Chart 1: Question Difficulty -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-chart-column"></i>
+                Savollar qiyinchilik darajasi (manfiy/musbat)
+            </h2>
+            <div class="chart-container">
+                <canvas id="difficultyChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 2: Correct Answers Count -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-chart-bar"></i>
+                Har bir savol bo'yicha to'g'ri javoblar soni
+            </h2>
+            <div class="chart-container">
+                <canvas id="correctCountChart" height="100"></canvas>
+            </div>
+        </div>
+
+        <!-- Question Difficulty Table -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-list-check"></i>
+                Savollar qiyinligi tahlili (batafsil)
+            </h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Savol #</th>
+                            <th>To'g'ri / Jami</th>
+                            <th>To'g'ri foiz (p)</th>
+                            <th>Qiyinlik (logit)</th>
+                            <th>Daraja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for stat in test_stats %}
+                        <tr>
+                            <td><strong>{{ stat.test.number_of_test }}</strong></td>
+                            <td>{{ stat.correct_count }} / {{ stat.total_count }}</td>
+                            <td>{{ stat.p_value }}%</td>
+                            <td><code style="background: #1a1d2e; padding: 4px 8px; border-radius: 6px;">{{ stat.difficulty_logit }}</code></td>
+                            <td>
+                                <span class="difficulty-badge {{ stat.difficulty_class }}">{{ stat.difficulty_label }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Student Ability Table -->
+        <div class="section">
+            <h2 class="section-title">
+                <i class="fa-solid fa-users"></i>
+                Talabalar Rasch ball tahlili
+            </h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Reyting</th>
+                            <th>Talaba</th>
+                            <th>To'g'ri / Jami</th>
+                            <th>Ball (%)</th>
+                            <th>Qobiliyat (θ)</th>
+                            <th>Rasch Ball</th>
+                            <th>Daraja</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for result in student_results %}
+                        <tr>
+                            <td>
+                                {% if forloop.counter == 1 %}
+                                    <span style="font-size: 24px;">🥇</span>
+                                {% elif forloop.counter == 2 %}
+                                    <span style="font-size: 24px;">🥈</span>
+                                {% elif forloop.counter == 3 %}
+                                    <span style="font-size: 24px;">🥉</span>
+                                {% else %}
+                                    <strong>{{ forloop.counter }}</strong>
+                                {% endif %}
+                            </td>
+                            <td>{{ result.attempt.student_name }}</td>
+                            <td>{{ result.correct_count }} / {{ result.total_count }}</td>
+                            <td>{{ result.score|floatformat:1 }}%</td>
+                            <td><code style="background: #1a1d2e; padding: 4px 8px; border-radius: 6px;">{{ result.ability_logit }}</code></td>
+                            <td><strong>{{ result.rasch_score }}</strong></td>
+                            <td>
+                                <span class="ability-badge {{ result.ability_class }}">{{ result.level }}</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {% endif %}
+    </div>
+
+    <script>
+        // Chart 1: Difficulty Chart (Bar chart like your example)
+        const difficultyData = {{ difficulty_chart_data|safe }};
+        const ctx1 = document.getElementById('difficultyChart').getContext('2d');
+        
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: difficultyData.map(d => d.question),
+                datasets: [{
+                    label: 'Qiyinchilik',
+                    data: difficultyData.map(d => d.difficulty),
+                    backgroundColor: difficultyData.map(d => 
+                        d.difficulty > 0 ? 'rgba(248, 113, 113, 0.8)' : 'rgba(16, 185, 129, 0.8)'
+                    ),
+                    borderColor: difficultyData.map(d => 
+                        d.difficulty > 0 ? 'rgba(248, 113, 113, 1)' : 'rgba(16, 185, 129, 1)'
+                    ),
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: {
+                        display: true,
+                        text: 'Manfiy = Oson, Musbat = Qiyin',
+                        color: '#9ca3af',
+                        font: { size: 14 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        grid: { color: '#1f2237' },
+                        ticks: { color: '#9ca3af' }
+                    },
+                    x: {
+                        grid: { color: '#1f2237' },
+                        ticks: { color: '#9ca3af' }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Correct Count Chart (Bar chart)
+        const correctData = {{ correct_count_chart_data|safe }};
+        const ctx2 = document.getElementById('correctCountChart').getContext('2d');
+        
+        new Chart(ctx2, {
+            type: 'bar',
+            data: {
+                labels: correctData.map(d => d.question),
+                datasets: [{
+                    label: "To'g'ri javoblar soni",
+                    data: correctData.map(d => d.correct),
+                    backgroundColor: 'rgba(52, 211, 153, 0.8)',
+                    borderColor: 'rgba(52, 211, 153, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#1f2237' },
+                        ticks: { color: '#9ca3af' }
+                    },
+                    x: {
+                        grid: { color: '#1f2237' },
+                        ticks: { color: '#9ca3af' }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

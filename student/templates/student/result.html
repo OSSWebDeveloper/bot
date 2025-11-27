@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test natijalari</title>
+
+    <style>
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            padding: 30px;
+            color: #eee;
+            font-family: sans-serif;
+        }
+
+        .container {
+            background-color: #15172b;
+            border-radius: 20px;
+            padding: 30px;
+            width: 450px;
+            box-shadow: 0 0 25px #0af;
+            text-align: center;
+        }
+
+        .main-result {
+            padding: 20px;
+            border-radius: 20px;
+            margin-bottom: 20px;
+            color: #fff;
+        }
+
+        /* Baho ranglari */
+        .a-plus { background-color: #0dff00; }
+        .a      { background-color: #38ff72; }
+        .b-plus { background-color: #e6a800; }
+        .b      { background-color: #ff8800; }
+        .c-plus { background-color: #ff5f00; }
+        .c      { background-color: #ff2f2f; }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+            color: #fff;
+        }
+
+        th, td {
+            border: 1px solid #303245;
+            padding: 10px;
+        }
+
+        th {
+            background: #0b0f23;
+        }
+
+        .correct { color: #00ff00; font-weight: bold; }
+        .wrong { color: #ff3b3b; font-weight: bold; }
+    </style>
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- UMUMIY NATIJA BLOKI -->
+    <div class="main-result {{ grade_class }}">
+
+        <h2>Test natijasi</h2>
+
+        <!-- BAHO IF lar -->
+        {% if grade_class == "a-plus" %}
+            <h1>A+</h1>
+        {% elif grade_class == "a" %}
+            <h1>A</h1>
+        {% elif grade_class == "b-plus" %}
+            <h1>B+</h1>
+        {% elif grade_class == "b" %}
+            <h1>B</h1>
+        {% elif grade_class == "c-plus" %}
+            <h1>C+</h1>
+        {% elif grade_class == "c" %}
+            <h1>C</h1>
+        {% endif %}
+
+        <h1><b>{{ score }}%</b></h1>
+        <h3>To‘g‘ri javoblar: {{ correct_count }} / {{ total_questions }}</h3>
+    </div>
+
+    
+
+</div>
+
+</body>
+</html>

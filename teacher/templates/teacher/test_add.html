@@ -1,0 +1,598 @@
+<!-- <!DOCTYPE html>
+<html lang="uz">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Test Qo‘shish</title>
+
+    <style>
+        body {
+            background: #0d0f18;
+            color: #fff;
+            font-family: sans-serif;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .form {
+            background: #15182b;
+            padding: 25px;
+            border-radius: 20px;
+            width: 500px;
+        }
+
+        .title {
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 25px;
+            font-weight: 600;
+        }
+
+        .question-row {
+            background: #1f2237;
+            padding: 15px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .q-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .counter {
+            background: #303245;
+            padding: 5px 10px;
+            border-radius: 8px;
+            font-weight: bold;
+            color: #0af;
+        }
+
+        .options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            background: #0d6efd;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .option-btn:hover {
+            opacity: 0.7;
+        }
+
+        .option-active {
+            background: #1dbf73 !important;
+        }
+
+        .open-input {
+            width: 100%;
+            padding: 10px;
+            background: #303245;
+            border-radius: 10px;
+            border: none;
+            color: #fff;
+            font-size: 16px;
+            display: none;
+        }
+
+        .submit {
+            background: #0a84ff;
+            width: 100%;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            color: white;
+            margin-top: 20px;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .submit:hover {
+            opacity: 0.9;
+        }
+
+        input[type='checkbox'] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+    </style>
+
+    <script>
+        function toggleOpen(q) {
+            const checkbox = document.getElementById("open_" + q);
+            const options = document.getElementById("opt_wrap_" + q);
+            const input = document.getElementById("input_" + q);
+
+            if (checkbox.checked) {
+                options.style.display = "none";
+                input.style.display = "block";
+            } else {
+                options.style.display = "flex";
+                input.style.display = "none";
+            }
+        }
+
+        function selectOption(q, letter) {
+            const btn = document.getElementById(`btn_${q}_${letter}`);
+            btn.classList.toggle("option-active");
+        }
+    </script>
+
+</head>
+
+<body>
+
+    <form action="{% url 'save_tests' group_id=group_id %}" method="POST">
+
+        {% csrf_token %}
+
+        <div class="title">Test Qo‘shish</div>
+
+        {% for i in max_questions_range %}
+        <div class="question-row">
+
+            <div class="q-top">
+                <div style="font-size: 19px;">{{ i }}-savol</div>
+
+                <div style="display: flex; align-items: center; gap: 15px;">
+                    <div class="counter">-{{ i }}+</div>
+
+                    <label style="display:flex; align-items:center; gap:5px;">
+                        <input type="checkbox" id="open_{{ i }}" onchange="toggleOpen({{ i }})">
+                        Ochiq savol
+                    </label>
+                </div>
+            </div>
+
+            <div class="options" id="opt_wrap_{{ i }}">
+                {% for letter in "ABCDE" %}
+                    {% if forloop.counter <= max_options %}
+                    <div class="option-btn"
+                        id="btn_{{ i }}_{{ letter }}"
+                        onclick="selectOption({{ i }}, '{{ letter }}')">
+                        {{ letter }}
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <input type="text" id="input_{{ i }}" class="open-input" placeholder="Javobni kiriting">
+
+        </div>
+        {% endfor %}
+
+        <button class="submit">Saqlash</button>
+    </form>
+
+</body>
+
+</html>
+
+
+
+ -->
+
+
+
+
+
+
+
+
+ <!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Qo'shish</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: sans-serif;
+            padding: 20px 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #0d0f18;
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #08d 0%, #06b 100%);
+            padding: 20px;
+            text-align: center;
+            color: #eee;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        .form-content {
+            padding: 20px;
+        }
+
+        .question-block {
+            background-color: #15172b;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #303245;
+        }
+
+        .question-number {
+            font-size: 18px;
+            font-weight: 600;
+            color: #eee;
+        }
+
+        .open-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: #65657b;
+        }
+
+        .open-toggle label {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .open-toggle input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #08d;
+        }
+
+        .counter-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .counter-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            background-color: #303245;
+            color: #eee;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .counter-btn:hover:not(:disabled) {
+            background-color: #404258;
+        }
+
+        .counter-btn:active:not(:disabled) {
+            background-color: #08d;
+        }
+
+        .counter-btn:disabled {
+            background-color: #1f2237;
+            color: #65657b;
+            cursor: not-allowed;
+        }
+
+        .counter-display {
+            min-width: 40px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: 600;
+            color: #eee;
+            background-color: #303245;
+            padding: 8px 12px;
+            border-radius: 12px;
+        }
+
+        .options-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .option-btn {
+            min-width: 52px;
+            height: 44px;
+            border: none;
+            background-color: #08d;
+            color: #eee;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .option-btn:hover {
+            background-color: #09e;
+        }
+
+        .option-btn:active {
+            background-color: #06b;
+        }
+
+        .option-btn.selected {
+            background-color: #10b981;
+        }
+
+        .option-btn.selected:hover {
+            background-color: #0ea572;
+        }
+
+        .open-input {
+            width: 100%;
+            padding: 14px 20px;
+            background-color: #303245;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: sans-serif;
+            color: #eee;
+            display: none;
+            outline: none;
+            transition: background-color 0.2s;
+        }
+
+        .open-input::placeholder {
+            color: #65657b;
+        }
+
+        .open-input:focus {
+            background-color: #404258;
+        }
+
+        .submit-btn {
+            width: calc(100% - 40px);
+            padding: 16px;
+            background-color: #08d;
+            color: #eee;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 20px 20px 40px 20px;
+            position: sticky;
+            bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0, 136, 221, 0.3);
+            transition: all 0.2s;
+        }
+
+        .submit-btn:hover {
+            background-color: #09e;
+        }
+
+        .submit-btn:active {
+            background-color: #06b;
+            transform: translateY(1px);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #0d0f18;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #303245;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #404258;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Test Qo'shish</h1>
+        </div>
+
+        <form action="{% url 'save_tests' group_id=group_id %}" method="POST">
+            {% csrf_token %}
+            
+            <div class="form-content">
+                <div id="questionsContainer"></div>
+            </div>
+
+            <button type="submit" class="submit-btn">✓ Testni Saqlash</button>
+        </form>
+    </div>
+
+    <script>
+        const MAX_QUESTIONS = {{ max_questions_range|length }};
+        const MIN_OPTIONS = 2;
+        const MAX_OPTIONS = {{ max_options }};
+        const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+
+        const questionsContainer = document.getElementById('questionsContainer');
+
+        // Generate all questions
+        for (let i = 1; i <= MAX_QUESTIONS; i++) {
+            createQuestion(i);
+        }
+
+        function createQuestion(questionNum) {
+            const block = document.createElement('div');
+            block.className = 'question-block';
+            block.innerHTML = `
+                <div class="question-header">
+                    <div class="question-number">${questionNum}.</div>
+                    <div class="open-toggle">
+                        <input type="checkbox" id="open_option_${questionNum}" name="open_option_${questionNum}">
+                        <label for="open_option_${questionNum}">Ochiq javob</label>
+                    </div>
+                </div>
+
+                <div class="counter-row" id="counter_${questionNum}">
+                    <button type="button" class="counter-btn" onclick="decreaseOptions(${questionNum})">−</button>
+                    <span class="counter-display" id="count_${questionNum}">4</span>
+                    <button type="button" class="counter-btn" onclick="increaseOptions(${questionNum})">+</button>
+                </div>
+
+                <div class="options-row" id="options_${questionNum}">
+                    ${generateOptions(questionNum, 4)}
+                </div>
+
+                <input 
+                    type="text" 
+                    class="open-input" 
+                    id="open_answer_${questionNum}" 
+                    name="open_answer_${questionNum}"
+                    placeholder="Javobni kiriting"
+                >
+
+                <input type="hidden" name="correct_${questionNum}" id="correct_${questionNum}" value="">
+                <input type="hidden" name="option_count_${questionNum}" id="option_count_${questionNum}" value="4">
+            `;
+
+            questionsContainer.appendChild(block);
+
+            // Checkbox event
+            const checkbox = block.querySelector(`#open_option_${questionNum}`);
+            checkbox.addEventListener('change', function() {
+                toggleOpenQuestion(questionNum, this.checked);
+            });
+        }
+
+        function generateOptions(questionNum, count) {
+            let html = '';
+            for (let i = 0; i < count; i++) {
+                const letter = OPTION_LETTERS[i];
+                html += `<button type="button" class="option-btn" data-letter="${letter}" onclick="selectOption(${questionNum}, '${letter}')">${letter}</button>`;
+            }
+            return html;
+        }
+
+        function increaseOptions(questionNum) {
+            const countElement = document.getElementById(`count_${questionNum}`);
+            let count = parseInt(countElement.textContent);
+            
+            if (count < MAX_OPTIONS) {
+                count++;
+                countElement.textContent = count;
+                document.getElementById(`option_count_${questionNum}`).value = count;
+                updateOptions(questionNum, count);
+            }
+        }
+
+        function decreaseOptions(questionNum) {
+            const countElement = document.getElementById(`count_${questionNum}`);
+            let count = parseInt(countElement.textContent);
+            
+            if (count > MIN_OPTIONS) {
+                count--;
+                countElement.textContent = count;
+                document.getElementById(`option_count_${questionNum}`).value = count;
+                updateOptions(questionNum, count);
+            }
+        }
+
+        function updateOptions(questionNum, count) {
+            const optionsRow = document.getElementById(`options_${questionNum}`);
+            const currentSelected = document.getElementById(`correct_${questionNum}`).value;
+            
+            optionsRow.innerHTML = generateOptions(questionNum, count);
+
+            // Restore selection if still valid
+            if (currentSelected && OPTION_LETTERS.indexOf(currentSelected) < count) {
+                const btn = optionsRow.querySelector(`[data-letter="${currentSelected}"]`);
+                if (btn) btn.classList.add('selected');
+            } else {
+                document.getElementById(`correct_${questionNum}`).value = '';
+            }
+        }
+
+        function selectOption(questionNum, letter) {
+            const optionsRow = document.getElementById(`options_${questionNum}`);
+            const buttons = optionsRow.querySelectorAll('.option-btn');
+            
+            buttons.forEach(btn => {
+                if (btn.getAttribute('data-letter') === letter) {
+                    btn.classList.toggle('selected');
+                    if (btn.classList.contains('selected')) {
+                        document.getElementById(`correct_${questionNum}`).value = letter;
+                    } else {
+                        document.getElementById(`correct_${questionNum}`).value = '';
+                    }
+                } else {
+                    btn.classList.remove('selected');
+                }
+            });
+        }
+
+        function toggleOpenQuestion(questionNum, isOpen) {
+            const counterRow = document.getElementById(`counter_${questionNum}`);
+            const optionsRow = document.getElementById(`options_${questionNum}`);
+            const openInput = document.getElementById(`open_answer_${questionNum}`);
+
+            if (isOpen) {
+                counterRow.classList.add('hidden');
+                optionsRow.classList.add('hidden');
+                openInput.style.display = 'block';
+            } else {
+                counterRow.classList.remove('hidden');
+                optionsRow.classList.remove('hidden');
+                openInput.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
